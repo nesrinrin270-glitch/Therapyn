@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Therapy - CNQ</title>
+<style>
+    body {
+        background: #0b0c10;
+        color: #ffffff;
+        font-family: "Cairo", sans-serif;
+        text-align: center;
+        padding: 20px;
+    }
+    .container {
+        max-width: 450px;
+        margin: auto;
+        background: #1f2833;
+        padding: 20px;
+        border-radius: 20px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+    input, select {
+        width: 90%;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 10px;
+        border: none;
+    }
+    button {
+        padding: 12px 25px;
+        border-radius: 12px;
+        border: none;
+        background: #66fcf1;
+        cursor: pointer;
+        font-size: 18px;
+        margin-top: 10px;
+    }
+    button:hover { background:#45a29e; }
+    .hidden { display:none; }
+    .rules-box {
+        background:#0b0c10;
+        border:2px solid #66fcf1;
+        padding:15px;
+        border-radius:15px;
+        margin-top:15px;
+    }
+    .chat-box{
+        background:#0b0c10;
+        padding:10px;
+        border-radius:10px;
+        height:200px;
+        overflow-y:auto;
+        margin-bottom:10px;
+        border:1px solid #66fcf1;
+    }
+</style>
+</head>
+<body>
+
+<div class="container" id="startScreen">
+    <h1>Therapy - المؤسس</h1>
+    <button onclick="showPassword()">Start</button>
+</div>
+
+<div class="container hidden" id="passwordScreen">
+    <h2>للإنضمام لمنظمة CNQ أدخل كلمة السر</h2>
+    <label>ادخل الكلمة المفتاحية:</label>
+    <input type="password" id="passwordInput">
+    <button onclick="checkPassword()">دخول</button>
+</div>
+
+<div class="container hidden" id="registerScreen">
+    <h2>تسجيل عضو جديد</h2>
+
+    <div class="rules-box">
+        <h3>شروط القبول</h3>
+        <p>• الولاء التام لنسرين</p>
+        <p>• الخبرة في الكذب والتبلعيط</p>
+        <p>• أي مرض نفسي يمكن معالجته</p>
+    </div>
+
+    <input type="text" id="name" placeholder="الاسم الحقيقي">
+    <input type="text" id="codename" placeholder="الاسم المطلق">
+    <input type="number" id="age" placeholder="العمر">
+
+    <label>اختر الموهبة:</label>
+    <select id="skill">
+        <option>نينجا الظلام</option>
+        <option>معالج الروح</option>
+        <option>سارق الظلال</option>
+        <option>مستدعي الطاقات</option>
+        <option>حارس الأسرار</option>
+    </select>
+
+    <button onclick="registerMember()">تسجيل</button>
+</div>
+
+<div class="container hidden" id="welcomeScreen">
+    <h2 id="welcomeMsg"></h2>
+    <button onclick="goToChat()">الذهاب للدردشة</button>
+</div>
+
+<div class="container hidden" id="chatScreen">
+    <h2>دردشة أعضاء CNQ</h2>
+    <div class="chat-box" id="chatBox"></div>
+
+    <input type="text" id="chatInput" placeholder="اكتب رسالة...">
+    <button onclick="sendMessage()">إرسال</button>
+</div>
+
+<script>
+let members = JSON.parse(localStorage.getItem("membersCNQ") || "[]");
+let currentCodename = "";
+
+function showPassword(){
+    document.getElementById("startScreen").classList.add("hidden");
+    document.getElementById("passwordScreen").classList.remove("hidden");
+}
+
+function checkPassword(){
+    let pass = document.getElementById("passwordInput").value;
+    if(pass === "codegate"){
+        document.getElementById("passwordScreen").classList.add("hidden");
+        document.getElementById("registerScreen").classList.remove("hidden");
+    } else {
+        alert("كلمة سر خاطئة!");
+    }
+}
+
+function registerMember(){
+    let name = document.getElementById("name").value;
+    let codename = document.getElementById("codename").value;
+    let age = document.getElementById("age").value;
+    let skill = document.getElementById("skill").value;
+
+    if(!name || !codename || !age){
+        alert("املأ جميع البيانات!");
+        return;
+    }
+
+    let member = {name, codename, age, skill};
+    members.push(member);
+    localStorage.setItem("membersCNQ", JSON.stringify(members));
+
+    currentCodename = codename;
+
+    document.getElementById("registerScreen").classList.add("hidden");
+    document.getElementById("welcomeScreen").classList.remove("hidden");
+    document.getElementById("welcomeMsg").innerHTML = `مرحبًا <strong>${codename}</strong> — تم قبولك في منظمة CNQ كـ <strong>${skill}</strong>`;
+}
+
+function goToChat(){
+    document.getElementById("welcomeScreen").classList.add("hidden");
+    document.getElementById("chatScreen").classList.remove("hidden");
+    loadChat();
+}
+
+function loadChat(){
+    let chat = JSON.parse(localStorage.getItem("chatCNQ") || "[]");
+    let box = document.getElementById("chatBox");
+    box.innerHTML = "";
+    chat.forEach(msg =>{
+        box.innerHTML += `<p><strong>${msg.codename}:</strong> ${msg.text}</p>`;
+    });
+    box.scrollTop = box.scrollHeight;
+}
+
+function sendMessage(){
+    let text = document.getElementById("chatInput").value;
+    if(!text) return;
+
+    let chat = JSON.parse(localStorage.getItem("chatCNQ") || "[]");
+    chat.push({codename: currentCodename, text});
+    localStorage.setItem("chatCNQ", JSON.stringify(chat));
+
+    document.getElementById("chatInput").value = "";
+    loadChat();
+}
+</script>
+
+</body>
+</html>
